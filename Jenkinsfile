@@ -1,82 +1,72 @@
+node('Agent1') {
 
-pipeline {
-    agent {
-        label "Agent1"
-    }
+    try {
 
-    tools {
-        jdk "JDK21"
-        maven "Maven3"
-    }
+        // Configure JDK and Maven
+        def jdkHome = tool 'JDK21'
+        def mavenHome = tool 'Maven3'
 
-    environment {
-        NEXUS_SETTINGS = "/home/jenkins/.m2/settings.xml"
-        TOMCAT_WEBAPPS = "/var/lib/tomcat9/webapps"
-    }
+        env.JAVA_HOME = jdkHome
+        env.PATH = "${jdkHome}/bin:${mavenHome}/bin:${env.PATH}"
 
-    stages {
+        stage('Git Clone') {
+            git branch: 'feature-1.1',
+                url: 'https://github.com/betawins/sabear_simplecutomerapp.git'
+        }
 
-        stage("Git Clone") {
-            steps {
-                git branch: 'feature-1.1',
-                    url: 'https://github.com/shaikrehan126/sabear_simplecutomerapp.git'
+        stage('Maven Compilation') {
+            sh 'mvn clean package -DskipTests'
+        }
+
+        stage('SonarCloud Analysis') {
+            withSonarQubeEnv('SonarQube') {
+
+                def scannerHome = tool 'SonarScanner'
+
+                sh """
+                    ${scannerHome}/bin/sonar-scanner \
+                    -Dsonar.projectKey=ShaikRehan126_sabear_simplecutomerapp \
+                    -Dsonar.organization=shaikrehan126\
+                    -Dsonar.sources=src \
+                    -Dsonar.java.binaries=target/classes
+                """
             }
         }
 
-        stage("SonarCloud Analysis") {
-            steps {
-                withSonarQubeEnv('SonarQube') {
-                    script {
-                        def scannerHome = tool 'SonarScanner'
-                        sh """
-                            ${scannerHome}/bin/sonar-scanner \
-                            -Dsonar.projectKey=ShaikRehan126_sabear_simplecutomerapp \
-                            -Dsonar.organization=shaikrehan126 \
-                            -Dsonar.sources=src \
-                            -Dsonar.java.binaries=target/classes
-                        """
-                    }
-                }
-            }
+        stage('Nexus Upload') {
+            sh '''
+                mvn deploy -DskipTests \
+                -s /home/jenkins/.m2/settings.xml
+            '''
         }
 
-        stage("Maven Compilation") {
-            steps {
-                sh 'mvn clean package -DskipTests'
-            }
+        stage('Deploy on Tomcat') {
+            sh '''
+                cp target/SimpleCustomerApp-*.war \
+                /var/lib/tomcat9/webapps/SimpleCustomerApp.war
+
+                sudo /usr/bin/systemctl restart tomcat9
+            '''
         }
 
-        stage("Nexus Upload") {
-            steps {
-                sh 'mvn deploy -DskipTests -s $NEXUS_SETTINGS'
-            }
-        }
+        currentBuild.result = 'SUCCESS'
 
-        stage("Deploy on Tomcat") {
-            steps {
-                sh '''
-                    cp target/SimpleCustomerApp-*.war $TOMCAT_WEBAPPS/SimpleCustomerApp.war
-                    sudo /usr/bin/systemctl restart tomcat9
-                '''
-            }
-        }
-    }
+        slackSend(
+            channel: '#jenkins-build',
+            color: 'good',
+            message: "SUCCESS: ${JOB_NAME} #${BUILD_NUMBER} deployed successfully."
+        )
 
-    post {
-        success {
-            slackSend(
-                channel: '#jenkins-build',
-                color: 'good',
-                message: "SUCCESS: ${JOB_NAME} #${BUILD_NUMBER} deployed successfully."
-            )
-        }
+    } catch (Exception e) {
 
-        failure {
-            slackSend(
-                channel: '#jenkins-build',
-                color: 'danger',
-                message: "FAILED: ${JOB_NAME} #${BUILD_NUMBER}. Check Jenkins console output."
-            )
-        }
+        currentBuild.result = 'FAILURE'
+
+        slackSend(
+            channel: '#jenkins-build',
+            color: 'danger',
+            message: "FAILED: ${JOB_NAME} #${BUILD_NUMBER}. Check console output."
+        )
+
+        throw e
     }
 }
