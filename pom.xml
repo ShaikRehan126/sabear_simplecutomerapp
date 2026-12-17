@@ -6,6 +6,7 @@
 
     <modelVersion>4.0.0</modelVersion>
 
+    <!-- Project Information -->
     <groupId>com.javatpoint</groupId>
     <artifactId>SimpleCustomerApp</artifactId>
     <packaging>war</packaging>
@@ -14,29 +15,33 @@
     <name>SimpleCustomerApp</name>
     <url>http://maven.apache.org</url>
 
+    <!-- Java Configuration -->
     <properties>
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
-    <!-- Nexus Snapshot Repository -->
+    <!-- Nexus Repository Configuration -->
     <distributionManagement>
         <snapshotRepository>
             <id>nexus-snapshots</id>
+            <name>Nexus Snapshots</name>
             <url>http://34.224.212.91:8081/repository/maven-snapshots/</url>
         </snapshotRepository>
     </distributionManagement>
 
+    <!-- Build Configuration -->
     <build>
         <plugins>
 
-            <!-- WAR Packaging -->
+            <!-- Maven WAR Plugin -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-war-plugin</artifactId>
                 <version>3.3.2</version>
                 <configuration>
+                    <warSourceDirectory>WebContent</warSourceDirectory>
                     <failOnMissingWebXml>false</failOnMissingWebXml>
                 </configuration>
             </plugin>
