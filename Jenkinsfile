@@ -30,8 +30,8 @@ pipeline {
                         def scannerHome = tool 'SonarScanner'
                         sh """
                             ${scannerHome}/bin/sonar-scanner \
-                            -Dsonar.projectKey=YOUR_PROJECT_KEY \
-                            -Dsonar.organization=YOUR_ORGANIZATION_KEY \
+                            -Dsonar.projectKey=ShaikRehan126_sabear_simplecutomerapp \
+                            -Dsonar.organization=shaikrehan126 \
                             -Dsonar.sources=src \
                             -Dsonar.java.binaries=target/classes
                         """
