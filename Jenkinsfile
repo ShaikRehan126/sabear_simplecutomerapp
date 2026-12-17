@@ -65,7 +65,7 @@ pipeline {
     post {
         success {
             slackSend(
-                channel: '#general',
+                channel: '#jenkins-build',
                 color: 'good',
                 message: "SUCCESS: ${JOB_NAME} #${BUILD_NUMBER} deployed successfully."
             )
@@ -73,7 +73,7 @@ pipeline {
 
         failure {
             slackSend(
-                channel: '#general',
+                channel: '#jenkins-build',
                 color: 'danger',
                 message: "FAILED: ${JOB_NAME} #${BUILD_NUMBER}. Check Jenkins console output."
             )
