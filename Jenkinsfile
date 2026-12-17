@@ -11,7 +11,7 @@ node('Agent1') {
 
         stage('Git Clone') {
             git branch: 'feature-1.1',
-                url: 'https://github.com/betawins/sabear_simplecutomerapp.git'
+                url: 'https://github.com/shaikrehan126/sabear_simplecutomerapp.git'
         }
 
         stage('Maven Compilation') {
